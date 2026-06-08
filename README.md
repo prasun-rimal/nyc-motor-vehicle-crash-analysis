@@ -10,13 +10,13 @@ This project studies crash patterns, injury risk, contributing factors, vehicle 
 
 Motor vehicle collisions are a major urban safety issue. This project analyzes recent NYC crash records to answer questions such as:
 
-- Which boroughs have the highest crash counts?
-- Which boroughs have the highest injury-crash rates?
-- When do crashes occur most frequently?
-- Which contributing factors are most common and most injury-associated?
-- Which vehicle types are associated with higher injury rates?
-- Can injury outcome be predicted using crash descriptors?
-- Where are crashes and fatal crashes spatially concentrated?
+* Which boroughs have the highest crash counts?
+* Which boroughs have the highest injury-crash rates?
+* When do crashes occur most frequently?
+* Which contributing factors are most common and most injury-associated?
+* Which vehicle types are associated with higher injury rates?
+* Can injury outcome be predicted using crash descriptors?
+* Where are crashes and fatal crashes spatially concentrated?
 
 The project uses R for data cleaning, visualization, descriptive statistics, inferential statistics, predictive modeling, and spatial analysis.
 
@@ -28,10 +28,10 @@ The analysis uses the NYC Open Data Motor Vehicle Collisions - Crashes dataset.
 
 The working dataset contained:
 
-- 187,082 crash records
-- 29 original columns
-- Records from January 1, 2024 through February 15, 2026
-- Crash date, crash time, borough, injuries, fatalities, contributing factors, vehicle types, latitude, and longitude
+* 187,082 crash records
+* 29 original columns
+* Records from January 1, 2024 through February 15, 2026
+* Crash date, crash time, borough, injuries, fatalities, contributing factors, vehicle types, latitude, and longitude
 
 The raw CSV is not included in this repository because it is a large public dataset. See `data/README.md` for download and setup instructions.
 
@@ -39,14 +39,14 @@ The raw CSV is not included in this repository because it is a large public data
 
 ## Key Findings
 
-- Brooklyn had the highest recorded crash count among known boroughs.
-- Brooklyn and the Bronx had the highest injury-crash rates, both around 44%.
-- Crash counts peaked in the late afternoon and early evening, especially around 4 PM and 5 PM.
-- Friday had the highest daily crash count.
-- Failure to Yield Right-of-Way had the highest injury-crash rate among major contributing factor groups.
-- Bike and motorcycle crash records had the highest injury-crash rates among vehicle groups.
-- Logistic regression outperformed the majority-class baseline for injury prediction.
-- Spatial analysis found valid coordinates for about 94.23% of records, enabling crash-location mapping.
+* Brooklyn had the highest recorded crash count among known boroughs.
+* Brooklyn and the Bronx had the highest injury-crash rates, both around 44%.
+* Crash counts peaked in the late afternoon and early evening, especially around 4 PM and 5 PM.
+* Friday had the highest daily crash count.
+* Failure to Yield Right-of-Way had the highest injury-crash rate among major contributing factor groups.
+* Bike and motorcycle crash records had the highest injury-crash rates among vehicle groups.
+* Logistic regression outperformed the majority-class baseline for injury prediction.
+* Spatial analysis found valid coordinates for about 94.23% of records, enabling crash-location mapping.
 
 ---
 
@@ -54,10 +54,10 @@ The raw CSV is not included in this repository because it is a large public data
 
 The project uses logistic regression to predict whether a crash resulted in injury or fatality.
 
-| Model | Accuracy | Precision | Recall | Specificity | F1 Score | AUC |
-|---|---:|---:|---:|---:|---:|---:|
-| Majority-Class Baseline | 55.40% | N/A | 0.00% | 100.00% | N/A | N/A |
-| Logistic Regression | 63.16% | 66.74% | 34.68% | 86.09% | 45.64% | 0.673 |
+| Model                   | Accuracy | Precision | Recall | Specificity | F1 Score |   AUC |
+| ----------------------- | -------: | --------: | -----: | ----------: | -------: | ----: |
+| Majority-Class Baseline |   55.40% |       N/A |  0.00% |     100.00% |      N/A |   N/A |
+| Logistic Regression     |   63.16% |    66.74% | 34.68% |      86.09% |   45.64% | 0.673 |
 
 The logistic regression model improved overall accuracy and achieved an AUC of 0.673. However, recall was lower than precision, meaning the model still missed many injury crashes. This suggests that routine crash descriptors contain useful predictive signal, but additional variables and stronger models would be needed for production-level injury prediction.
 
@@ -99,26 +99,26 @@ The logistic regression model improved overall accuracy and achieved an AUC of 0
 
 The project includes the following analysis methods:
 
-- Data cleaning and feature engineering
-- Descriptive statistics
-- Borough-level crash comparisons
-- Hourly, daily, weekday/weekend, and monthly time analysis
-- Injury and fatality rate analysis
-- Confidence intervals for selected proportions
-- Chi-square tests of independence
-- Logistic regression classification
-- Model evaluation using accuracy, precision, recall, specificity, F1 score, ROC curve, and AUC
-- Spatial crash mapping using latitude and longitude
+* Data cleaning and feature engineering
+* Descriptive statistics
+* Borough-level crash comparisons
+* Hourly, daily, weekday/weekend, and monthly time analysis
+* Injury and fatality rate analysis
+* Confidence intervals for selected proportions
+* Chi-square tests of independence
+* Logistic regression classification
+* Model evaluation using accuracy, precision, recall, specificity, F1 score, ROC curve, and AUC
+* Spatial crash mapping using latitude and longitude
 
 ---
 
 ## Tech Stack
 
-- **Language:** R
-- **Core Packages:** tidyverse, dplyr, ggplot2, readr, janitor, lubridate, scales
-- **Modeling:** logistic regression, pROC
-- **Visualization:** ggplot2
-- **Output:** CSV tables and PNG figures
+* **Language:** R
+* **Core Packages:** tidyverse, dplyr, ggplot2, readr, janitor, lubridate, scales
+* **Modeling:** logistic regression, pROC
+* **Visualization:** ggplot2
+* **Output:** CSV tables and PNG figures
 
 ---
 
@@ -154,4 +154,80 @@ nyc-motor-vehicle-crash-analysis/
 │   └── spatial_coordinate_coverage_summary.csv
 │
 └── reports/
+```
 
+---
+
+## How to Reproduce
+
+1. Clone the repository.
+
+2. Download the NYC Open Data Motor Vehicle Collisions - Crashes dataset.
+
+3. Save the raw CSV in the `data/` folder using this exact filename:
+
+```text
+Motor_Vehicle_Collisions_-_Crashes_20260218.csv
+```
+
+4. Run the original analysis script:
+
+```bash
+Rscript scripts/01_original_analysis.R
+```
+
+Note: the original analysis script was created during the class project and may prompt the user to select the raw CSV file. The upgraded scripts below use the generated project outputs and raw data path directly.
+
+5. Run the upgraded model evaluation script:
+
+```bash
+Rscript scripts/02_model_evaluation_upgrade.R
+```
+
+6. Run the spatial analysis script:
+
+```bash
+Rscript scripts/03_spatial_analysis_upgrade.R
+```
+
+The scripts generate figures in `figures/` and summary tables in `tables/`.
+
+---
+
+## Data Availability
+
+The repository includes generated figures, summary tables, upgraded model outputs, and spatial-analysis outputs.
+
+The raw crash CSV is not included because it is a large public dataset. It can be downloaded from NYC Open Data and placed in the `data/` folder using the filename listed above.
+
+---
+
+## Limitations
+
+This project analyzes recorded police-reported crashes, not every possible traffic conflict or near-miss event. Missing values, reporting practices, and inconsistent category labels can affect the dataset.
+
+The predictive model should be interpreted as a first-stage analytical model, not a production safety prediction system. Important factors such as collision angle, speed at impact, road design, lighting, weather, and traffic volume were not included in the simplified modeling dataset.
+
+The February 2026 data is incomplete because the dataset ended on February 15, 2026.
+
+---
+
+## Future Work
+
+Future improvements could include:
+
+* Adding random forest or gradient boosting models
+* Comparing model performance using cross-validation
+* Creating interactive crash maps
+* Adding borough population, traffic volume, or road mileage normalization
+* Separating pedestrian, cyclist, and motorist injury outcomes
+* Linking crashes to weather, road geometry, or street design data
+* Building a dashboard for interactive filtering
+
+---
+
+## Author
+
+**Prasun Rimal**
+B.S. Mathematics and B.S. Computer Science
+St. Joseph's University, New York

@@ -1,0 +1,19 @@
+vehicle_group,injury_binary,count,proportion,injury_label
+Bike,0,433,0.11546666666666666,No Injury
+Bike,1,3317,0.8845333333333333,Injury/Fatal
+Box Truck,0,1943,0.6737170596393898,No Injury
+Box Truck,1,941,0.3262829403606103,Injury/Fatal
+Bus,0,2351,0.6345479082321187,No Injury
+Bus,1,1354,0.36545209176788124,Injury/Fatal
+Motorcycle,0,493,0.24936772888214467,No Injury
+Motorcycle,1,1484,0.7506322711178554,Injury/Fatal
+Other Known Vehicles,0,6648,0.504285822650383,No Injury
+Other Known Vehicles,1,6535,0.4957141773496169,Injury/Fatal
+Pick-up Truck,0,2780,0.6000431685732787,No Injury
+Pick-up Truck,1,1853,0.39995683142672134,Injury/Fatal
+Sedan,0,50496,0.5977131223219148,No Injury
+Sedan,1,33986,0.4022868776780853,Injury/Fatal
+Station Wagon/Sport Utility Vehicle,0,37309,0.5864443012307644,No Injury
+Station Wagon/Sport Utility Vehicle,1,26310,0.4135556987692356,Injury/Fatal
+Taxi,0,2538,0.45754461871281776,No Injury
+Taxi,1,3009,0.5424553812871823,Injury/Fatal

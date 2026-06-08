@@ -1,0 +1,17 @@
+# R session files
+.Rhistory
+.RData
+.RDataTmp
+.Rproj.user/
+
+# Mac system files
+.DS_Store
+__MACOSX/
+
+# Raw data files
+data/*.csv
+data/*.zip
+
+# Temporary/cache files
+*.log
+*.tmp

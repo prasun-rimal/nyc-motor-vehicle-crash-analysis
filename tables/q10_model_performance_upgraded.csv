@@ -1,0 +1,3 @@
+model,accuracy,sensitivity,specificity,precision,recall,f1_score,auc,true_positive,true_negative,false_positive,false_negative
+Majority-Class Baseline,0.5540308180675881,0,1,NA,0,NA,NA,0,16755,0,13487
+Logistic Regression,0.6316050525758878,0.3467783791799511,0.8608773500447627,0.6673801369863014,0.3467783791799511,0.45640400097584777,0.6732966836528567,4677,14424,2331,8810

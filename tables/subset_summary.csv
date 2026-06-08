@@ -1,0 +1,6 @@
+dataset,rows
+crashes_clean,187082
+crashes_known_borough,141674
+crashes_known_factor,138156
+crashes_known_vehicle,183780
+crashes_model_known,100805

@@ -1,0 +1,19 @@
+factor_group,injury_binary,count,proportion,injury_label
+Backing Unsafely,0,4326,0.7655282250929039,No Injury
+Backing Unsafely,1,1325,0.2344717749070961,Injury/Fatal
+Driver Inattention/Distraction,0,24730,0.5457354077016441,No Injury
+Driver Inattention/Distraction,1,20585,0.454264592298356,Injury/Fatal
+Failure to Yield Right-of-Way,0,3294,0.26035409421435346,No Injury
+Failure to Yield Right-of-Way,1,9358,0.7396459057856465,Injury/Fatal
+Following Too Closely,0,5709,0.5370649106302916,No Injury
+Following Too Closely,1,4921,0.4629350893697084,Injury/Fatal
+Other Known Factors,0,19533,0.5236448447804407,No Injury
+Other Known Factors,1,17769,0.4763551552195593,Injury/Fatal
+Other Vehicular,0,4069,0.624462860650706,No Injury
+Other Vehicular,1,2447,0.37553713934929406,Injury/Fatal
+Passing Too Closely,0,5123,0.8423216047352844,No Injury
+Passing Too Closely,1,959,0.15767839526471555,Injury/Fatal
+Passing or Lane Usage Improper,0,4938,0.6594551282051282,No Injury
+Passing or Lane Usage Improper,1,2550,0.3405448717948718,Injury/Fatal
+Unsafe Speed,0,3157,0.48420245398773004,No Injury
+Unsafe Speed,1,3363,0.5157975460122699,Injury/Fatal

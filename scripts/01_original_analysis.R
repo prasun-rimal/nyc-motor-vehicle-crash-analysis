@@ -1,4 +1,4 @@
-# COM 245 Final Project
+# NYC Motor Vehicle Collision Analysis
 # NYC Motor Vehicle Collisions - Crashes
 
 # SECTION 1. SETUP
@@ -6,15 +6,7 @@
 # -----------------------------
 # 1. Install missing packages only
 # -----------------------------
-required_packages <- c("tidyverse", "janitor", "lubridate", "scales")
-
-missing_packages <- required_packages[
-  !required_packages %in% installed.packages()[, "Package"]
-]
-
-if (length(missing_packages) > 0) {
-  install.packages(missing_packages)
-}
+source("requirements.R")
 
 # -----------------------------
 # 2. Load packages
@@ -25,24 +17,25 @@ library(lubridate)
 library(scales)
 
 # -----------------------------
-# 3. Choose the CSV file manually
+# 3. Locate the CSV file reproducibly
 # -----------------------------
-cat("Select your Motor_Vehicle_Collisions_-_Crashes_20260218.csv file from the Data folder.\n")
+args <- commandArgs(trailingOnly = TRUE)
+default_data_path <- file.path(
+  "data",
+  "Motor_Vehicle_Collisions_-_Crashes_20260218.csv"
+)
 
-data_path <- file.choose()
+data_path <- ifelse(length(args) >= 1, args[1], default_data_path)
 
 if (!file.exists(data_path)) {
-  stop("CSV file was not found. Please run the code again and select the correct CSV file.")
+  stop(
+    "CSV file was not found. Expected: ",
+    data_path,
+    "\nDownload the NYC Open Data crash CSV and place it in data/ using the filename documented in data/README.md."
+  )
 }
 
-# -----------------------------
-# 4. Automatically set the project folder
-#    Assumes the CSV is inside a folder named Data
-# -----------------------------
-data_folder <- dirname(data_path)
-project_folder <- dirname(data_folder)
-
-setwd(project_folder)
+project_folder <- getwd()
 
 cat("Project folder set to:\n")
 cat(getwd(), "\n\n")
@@ -50,12 +43,12 @@ cat(getwd(), "\n\n")
 # -----------------------------
 # 5. Create output folders if needed
 # -----------------------------
-if (!dir.exists("Figures")) {
-  dir.create("Figures")
+if (!dir.exists("figures")) {
+  dir.create("figures")
 }
 
-if (!dir.exists("Tables")) {
-  dir.create("Tables")
+if (!dir.exists("tables")) {
+  dir.create("tables")
 }
 
 # -----------------------------
@@ -77,8 +70,8 @@ collisions <- crashes_raw
 cat("Data loaded successfully.\n")
 cat("Number of rows:", nrow(crashes_raw), "\n")
 cat("Number of columns:", ncol(crashes_raw), "\n")
-cat("Figures will be saved in:", file.path(getwd(), "Figures"), "\n")
-cat("Tables will be saved in:", file.path(getwd(), "Tables"), "\n")
+cat("figures will be saved in:", file.path(getwd(), "figures"), "\n")
+cat("tables will be saved in:", file.path(getwd(), "tables"), "\n")
 
 
 # SECTION 2. DATA INSPECTION
@@ -103,7 +96,7 @@ missing_summary <- tibble(
 cat("\nMissing values by column:\n")
 print(missing_summary)
 
-write_csv(missing_summary, "Tables/missing_summary.csv")
+write_csv(missing_summary, "tables/missing_summary.csv")
 
 cat("\nQuick peek at crash date values:\n")
 print(head(crashes_raw$`CRASH DATE`))
@@ -314,7 +307,7 @@ subset_summary <- tibble(
 cat("\nSubset size summary:\n")
 print(subset_summary)
 
-write_csv(subset_summary, "Tables/subset_summary.csv")
+write_csv(subset_summary, "tables/subset_summary.csv")
 
 
 
@@ -363,11 +356,11 @@ vehicle_overview_all <- crashes_clean %>%
 cat("\nVehicle overview (all records):\n")
 print(vehicle_overview_all)
 
-write_csv(overall_summary, "Tables/overall_summary.csv")
-write_csv(severity_summary, "Tables/severity_summary.csv")
-write_csv(borough_overview_all, "Tables/borough_overview_all.csv")
-write_csv(factor_overview_all, "Tables/factor_overview_all.csv")
-write_csv(vehicle_overview_all, "Tables/vehicle_overview_all.csv")
+write_csv(overall_summary, "tables/overall_summary.csv")
+write_csv(severity_summary, "tables/severity_summary.csv")
+write_csv(borough_overview_all, "tables/borough_overview_all.csv")
+write_csv(factor_overview_all, "tables/factor_overview_all.csv")
+write_csv(vehicle_overview_all, "tables/vehicle_overview_all.csv")
 
 cat("\nSections 1 to 4 completed successfully.\n")
 cat("You now have:\n")
@@ -384,8 +377,8 @@ cat("- summary tables for the report\n")
 # SECTION 5. QUESTIONS 1 TO 6: DESCRIPTIVE ANALYSIS
 
 
-if (!dir.exists("Figures")) dir.create("Figures")
-if (!dir.exists("Tables")) dir.create("Tables")
+if (!dir.exists("figures")) dir.create("figures")
+if (!dir.exists("tables")) dir.create("tables")
 
 
 # Q1. Which boroughs have the highest crash counts?
@@ -396,7 +389,7 @@ borough_counts <- crashes_known_borough %>%
   count(borough, sort = TRUE)
 
 print(borough_counts)
-write_csv(borough_counts, "Tables/q1_borough_counts.csv")
+write_csv(borough_counts, "tables/q1_borough_counts.csv")
 
 p_q1 <- borough_counts %>%
   ggplot(aes(x = reorder(borough, n), y = n)) +
@@ -409,7 +402,7 @@ p_q1 <- borough_counts %>%
   )
 
 print(p_q1)
-ggsave("Figures/figure1_crashes_by_borough.png", p_q1, width = 8, height = 5, dpi = 300)
+ggsave("figures/figure1_crashes_by_borough.png", p_q1, width = 8, height = 5, dpi = 300)
 
 
 
@@ -430,7 +423,7 @@ borough_injury_summary <- crashes_known_borough %>%
   arrange(desc(injury_rate))
 
 print(borough_injury_summary)
-write_csv(borough_injury_summary, "Tables/q2_borough_injury_summary.csv")
+write_csv(borough_injury_summary, "tables/q2_borough_injury_summary.csv")
 
 p_q2 <- borough_injury_summary %>%
   ggplot(aes(x = reorder(borough, injury_rate), y = injury_rate)) +
@@ -444,7 +437,7 @@ p_q2 <- borough_injury_summary %>%
   )
 
 print(p_q2)
-ggsave("Figures/figure2_injury_rate_by_borough.png", p_q2, width = 8, height = 5, dpi = 300)
+ggsave("figures/figure2_injury_rate_by_borough.png", p_q2, width = 8, height = 5, dpi = 300)
 
 # Optional supporting output for report
 borough_injury_ci <- crashes_known_borough %>%
@@ -463,7 +456,7 @@ borough_injury_ci <- crashes_known_borough %>%
   ) %>%
   arrange(desc(injury_rate))
 
-write_csv(borough_injury_ci, "Tables/q2_borough_injury_ci.csv")
+write_csv(borough_injury_ci, "tables/q2_borough_injury_ci.csv")
 
 
 
@@ -476,7 +469,7 @@ hour_counts <- crashes_clean %>%
   arrange(crash_hour)
 
 print(hour_counts)
-write_csv(hour_counts, "Tables/q3_crash_counts_by_hour.csv")
+write_csv(hour_counts, "tables/q3_crash_counts_by_hour.csv")
 
 p_q3 <- hour_counts %>%
   ggplot(aes(x = crash_hour, y = n)) +
@@ -490,7 +483,7 @@ p_q3 <- hour_counts %>%
   )
 
 print(p_q3)
-ggsave("Figures/figure3_crashes_by_hour.png", p_q3, width = 9, height = 5, dpi = 300)
+ggsave("figures/figure3_crashes_by_hour.png", p_q3, width = 9, height = 5, dpi = 300)
 
 # Optional supporting output for report
 hour_injury_summary <- crashes_clean %>%
@@ -503,7 +496,7 @@ hour_injury_summary <- crashes_clean %>%
   ) %>%
   arrange(crash_hour)
 
-write_csv(hour_injury_summary, "Tables/q3_hour_injury_summary.csv")
+write_csv(hour_injury_summary, "tables/q3_hour_injury_summary.csv")
 
 
 
@@ -515,7 +508,7 @@ day_counts <- crashes_clean %>%
   count(day_name)
 
 print(day_counts)
-write_csv(day_counts, "Tables/q4_day_counts.csv")
+write_csv(day_counts, "tables/q4_day_counts.csv")
 
 p_q4a <- day_counts %>%
   ggplot(aes(x = day_name, y = n)) +
@@ -527,7 +520,7 @@ p_q4a <- day_counts %>%
   )
 
 print(p_q4a)
-ggsave("Figures/figure4_crashes_by_day.png", p_q4a, width = 8, height = 5, dpi = 300)
+ggsave("figures/figure4_crashes_by_day.png", p_q4a, width = 8, height = 5, dpi = 300)
 
 weekend_summary <- crashes_clean %>%
   group_by(weekend) %>%
@@ -539,7 +532,7 @@ weekend_summary <- crashes_clean %>%
   )
 
 print(weekend_summary)
-write_csv(weekend_summary, "Tables/q4_weekend_summary.csv")
+write_csv(weekend_summary, "tables/q4_weekend_summary.csv")
 
 p_q4b <- weekend_summary %>%
   ggplot(aes(x = weekend, y = total_crashes)) +
@@ -551,13 +544,13 @@ p_q4b <- weekend_summary %>%
   )
 
 print(p_q4b)
-ggsave("Figures/figure5_weekday_vs_weekend_counts.png", p_q4b, width = 7, height = 5, dpi = 300)
+ggsave("figures/figure5_weekday_vs_weekend_counts.png", p_q4b, width = 7, height = 5, dpi = 300)
 
 # Optional supporting output for report
 day_hour_heatmap <- crashes_clean %>%
   count(day_name, crash_hour)
 
-write_csv(day_hour_heatmap, "Tables/q4_day_hour_heatmap.csv")
+write_csv(day_hour_heatmap, "tables/q4_day_hour_heatmap.csv")
 
 p_q4c <- day_hour_heatmap %>%
   ggplot(aes(x = crash_hour, y = day_name, fill = n)) +
@@ -571,7 +564,7 @@ p_q4c <- day_hour_heatmap %>%
   )
 
 print(p_q4c)
-ggsave("Figures/figure6_day_hour_heatmap.png", p_q4c, width = 10, height = 5, dpi = 300)
+ggsave("figures/figure6_day_hour_heatmap.png", p_q4c, width = 10, height = 5, dpi = 300)
 
 
 
@@ -588,7 +581,7 @@ monthly_counts <- crashes_clean %>%
   )
 
 print(monthly_counts)
-write_csv(monthly_counts, "Tables/q5_monthly_counts.csv")
+write_csv(monthly_counts, "tables/q5_monthly_counts.csv")
 
 p_q5 <- monthly_counts %>%
   ggplot(aes(x = month_label, y = total_crashes, group = 1)) +
@@ -602,7 +595,7 @@ p_q5 <- monthly_counts %>%
   theme(axis.text.x = element_text(angle = 90, hjust = 1))
 
 print(p_q5)
-ggsave("Figures/figure7_monthly_crash_counts.png", p_q5, width = 11, height = 5, dpi = 300)
+ggsave("figures/figure7_monthly_crash_counts.png", p_q5, width = 11, height = 5, dpi = 300)
 
 # Optional supporting output for report
 monthly_injury_counts <- crashes_clean %>%
@@ -615,7 +608,7 @@ monthly_injury_counts <- crashes_clean %>%
   ) %>%
   arrange(year, month_num)
 
-write_csv(monthly_injury_counts, "Tables/q5_monthly_injury_counts.csv")
+write_csv(monthly_injury_counts, "tables/q5_monthly_injury_counts.csv")
 
 
 
@@ -635,7 +628,7 @@ overall_rates <- crashes_clean %>%
   )
 
 print(overall_rates)
-write_csv(overall_rates, "Tables/q6_overall_rates.csv")
+write_csv(overall_rates, "tables/q6_overall_rates.csv")
 
 n_total <- nrow(crashes_clean)
 
@@ -659,13 +652,13 @@ fatal_ci <- tibble(
 
 overall_rate_ci <- bind_rows(injury_ci, fatal_ci)
 print(overall_rate_ci)
-write_csv(overall_rate_ci, "Tables/q6_overall_rate_ci.csv")
+write_csv(overall_rate_ci, "tables/q6_overall_rate_ci.csv")
 
 severity_distribution <- crashes_clean %>%
   count(severity) %>%
   mutate(proportion = n / sum(n))
 
-write_csv(severity_distribution, "Tables/q6_severity_distribution.csv")
+write_csv(severity_distribution, "tables/q6_severity_distribution.csv")
 
 p_q6 <- severity_distribution %>%
   ggplot(aes(x = severity, y = n)) +
@@ -677,7 +670,7 @@ p_q6 <- severity_distribution %>%
   )
 
 print(p_q6)
-ggsave("Figures/figure8_severity_distribution.png", p_q6, width = 7, height = 5, dpi = 300)
+ggsave("figures/figure8_severity_distribution.png", p_q6, width = 7, height = 5, dpi = 300)
 
 
 
@@ -738,7 +731,7 @@ borough_injury_prop <- crashes_known_borough %>%
     injury_label = if_else(injury_binary == 1, "Injury/Fatal", "No Injury")
   )
 
-write_csv(borough_injury_prop, "Tables/q7_borough_injury_proportions.csv")
+write_csv(borough_injury_prop, "tables/q7_borough_injury_proportions.csv")
 
 p_q7 <- borough_injury_prop %>%
   ggplot(aes(x = borough, y = proportion, fill = injury_label)) +
@@ -752,7 +745,7 @@ p_q7 <- borough_injury_prop %>%
   )
 
 print(p_q7)
-ggsave("Figures/figure9_borough_injury_proportion.png", p_q7, width = 8, height = 5, dpi = 300)
+ggsave("figures/figure9_borough_injury_proportion.png", p_q7, width = 8, height = 5, dpi = 300)
 
 
 
@@ -764,7 +757,7 @@ factor_counts <- crashes_known_factor %>%
   count(factor_group, sort = TRUE)
 
 print(factor_counts)
-write_csv(factor_counts, "Tables/q8_factor_counts.csv")
+write_csv(factor_counts, "tables/q8_factor_counts.csv")
 
 p_q8a <- factor_counts %>%
   ggplot(aes(x = reorder(factor_group, n), y = n)) +
@@ -777,7 +770,7 @@ p_q8a <- factor_counts %>%
   )
 
 print(p_q8a)
-ggsave("Figures/figure10_factor_counts.png", p_q8a, width = 9, height = 5, dpi = 300)
+ggsave("figures/figure10_factor_counts.png", p_q8a, width = 9, height = 5, dpi = 300)
 
 factor_injury_summary <- crashes_known_factor %>%
   group_by(factor_group) %>%
@@ -792,7 +785,7 @@ factor_injury_summary <- crashes_known_factor %>%
   arrange(desc(injury_rate))
 
 print(factor_injury_summary)
-write_csv(factor_injury_summary, "Tables/q8_factor_injury_summary.csv")
+write_csv(factor_injury_summary, "tables/q8_factor_injury_summary.csv")
 
 p_q8b <- factor_injury_summary %>%
   ggplot(aes(x = reorder(factor_group, injury_rate), y = injury_rate)) +
@@ -806,7 +799,7 @@ p_q8b <- factor_injury_summary %>%
   )
 
 print(p_q8b)
-ggsave("Figures/figure11_factor_injury_rate.png", p_q8b, width = 9, height = 5, dpi = 300)
+ggsave("figures/figure11_factor_injury_rate.png", p_q8b, width = 9, height = 5, dpi = 300)
 
 # Optional supporting output for report
 factor_injury_ci <- crashes_known_factor %>%
@@ -825,7 +818,7 @@ factor_injury_ci <- crashes_known_factor %>%
   ) %>%
   arrange(desc(injury_rate))
 
-write_csv(factor_injury_ci, "Tables/q8_factor_injury_ci.csv")
+write_csv(factor_injury_ci, "tables/q8_factor_injury_ci.csv")
 
 factor_injury_table <- table(
   crashes_known_factor$factor_group,
@@ -847,7 +840,7 @@ factor_injury_prop <- crashes_known_factor %>%
     injury_label = if_else(injury_binary == 1, "Injury/Fatal", "No Injury")
   )
 
-write_csv(factor_injury_prop, "Tables/q8_factor_injury_proportions.csv")
+write_csv(factor_injury_prop, "tables/q8_factor_injury_proportions.csv")
 
 
 
@@ -859,7 +852,7 @@ vehicle_counts <- crashes_known_vehicle %>%
   count(vehicle_group, sort = TRUE)
 
 print(vehicle_counts)
-write_csv(vehicle_counts, "Tables/q9_vehicle_counts.csv")
+write_csv(vehicle_counts, "tables/q9_vehicle_counts.csv")
 
 p_q9a <- vehicle_counts %>%
   ggplot(aes(x = reorder(vehicle_group, n), y = n)) +
@@ -872,7 +865,7 @@ p_q9a <- vehicle_counts %>%
   )
 
 print(p_q9a)
-ggsave("Figures/figure12_vehicle_counts.png", p_q9a, width = 9, height = 5, dpi = 300)
+ggsave("figures/figure12_vehicle_counts.png", p_q9a, width = 9, height = 5, dpi = 300)
 
 vehicle_injury_summary <- crashes_known_vehicle %>%
   group_by(vehicle_group) %>%
@@ -887,7 +880,7 @@ vehicle_injury_summary <- crashes_known_vehicle %>%
   arrange(desc(injury_rate))
 
 print(vehicle_injury_summary)
-write_csv(vehicle_injury_summary, "Tables/q9_vehicle_injury_summary.csv")
+write_csv(vehicle_injury_summary, "tables/q9_vehicle_injury_summary.csv")
 
 p_q9b <- vehicle_injury_summary %>%
   ggplot(aes(x = reorder(vehicle_group, injury_rate), y = injury_rate)) +
@@ -901,7 +894,7 @@ p_q9b <- vehicle_injury_summary %>%
   )
 
 print(p_q9b)
-ggsave("Figures/figure13_vehicle_injury_rate.png", p_q9b, width = 9, height = 5, dpi = 300)
+ggsave("figures/figure13_vehicle_injury_rate.png", p_q9b, width = 9, height = 5, dpi = 300)
 
 # Optional supporting output for report
 vehicle_injury_ci <- crashes_known_vehicle %>%
@@ -920,7 +913,7 @@ vehicle_injury_ci <- crashes_known_vehicle %>%
   ) %>%
   arrange(desc(injury_rate))
 
-write_csv(vehicle_injury_ci, "Tables/q9_vehicle_injury_ci.csv")
+write_csv(vehicle_injury_ci, "tables/q9_vehicle_injury_ci.csv")
 
 vehicle_injury_table <- table(
   crashes_known_vehicle$vehicle_group,
@@ -942,7 +935,7 @@ vehicle_injury_prop <- crashes_known_vehicle %>%
     injury_label = if_else(injury_binary == 1, "Injury/Fatal", "No Injury")
   )
 
-write_csv(vehicle_injury_prop, "Tables/q9_vehicle_injury_proportions.csv")
+write_csv(vehicle_injury_prop, "tables/q9_vehicle_injury_proportions.csv")
 
 
 
@@ -994,7 +987,7 @@ print(dim(model_data))
 cat("\nOutcome distribution in modeling data:\n")
 print(table(model_data$injury_binary))
 
-write_csv(model_data, "Tables/q10_model_data_used.csv")
+write_csv(model_data, "tables/q10_model_data_used.csv")
 
 
 # Train/test split
@@ -1096,7 +1089,7 @@ model_performance <- tibble(
 cat("\nModel performance summary:\n")
 print(model_performance)
 
-write_csv(model_performance, "Tables/q10_model_performance.csv")
+write_csv(model_performance, "tables/q10_model_performance.csv")
 
 
 # Coefficient table for interpretation
@@ -1110,7 +1103,7 @@ model_coefficients <- tibble(
 cat("\nModel coefficients:\n")
 print(model_coefficients)
 
-write_csv(model_coefficients, "Tables/q10_logistic_coefficients.csv")
+write_csv(model_coefficients, "tables/q10_logistic_coefficients.csv")
 
 model_coefficients_ranked <- model_coefficients %>%
   filter(term != "(Intercept)") %>%
@@ -1120,7 +1113,7 @@ model_coefficients_ranked <- model_coefficients %>%
 cat("\nTop coefficient terms by distance from OR = 1:\n")
 print(model_coefficients_ranked %>% slice_head(n = 10))
 
-write_csv(model_coefficients_ranked, "Tables/q10_logistic_coefficients_ranked.csv")
+write_csv(model_coefficients_ranked, "tables/q10_logistic_coefficients_ranked.csv")
 
 
 # Predicted probability summary
@@ -1137,7 +1130,7 @@ prediction_summary <- tibble(
 cat("\nPrediction probability summary:\n")
 print(prediction_summary)
 
-write_csv(prediction_summary, "Tables/q10_prediction_summary.csv")
+write_csv(prediction_summary, "tables/q10_prediction_summary.csv")
 
 
 # Figure: compare baseline and logistic regression accuracy
@@ -1153,7 +1146,7 @@ p_q10 <- model_performance %>%
   )
 
 print(p_q10)
-ggsave("Figures/figure14_model_accuracy_comparison.png", p_q10, width = 7, height = 5, dpi = 300)
+ggsave("figures/figure14_model_accuracy_comparison.png", p_q10, width = 7, height = 5, dpi = 300)
 
 
 # Figure: predicted probability distribution
@@ -1172,7 +1165,7 @@ p_q10b <- probability_data %>%
   )
 
 print(p_q10b)
-ggsave("Figures/figure15_predicted_probability_distribution.png", p_q10b, width = 8, height = 5, dpi = 300)
+ggsave("figures/figure15_predicted_probability_distribution.png", p_q10b, width = 8, height = 5, dpi = 300)
 
 
 # SECTION 10. REPORT WRITING OUTPUTS FOR QUESTION 10

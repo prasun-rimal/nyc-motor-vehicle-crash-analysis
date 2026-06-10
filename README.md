@@ -22,6 +22,14 @@ The project uses R for data cleaning, visualization, descriptive statistics, inf
 
 ---
 
+## Project Status
+
+This repository is a completed local data science project. The raw NYC Open Data CSV is not committed because of file size, but the repository includes generated tables and figures so reviewers can inspect the findings immediately.
+
+The analysis can be reproduced locally by downloading the raw crash CSV, placing it in `data/`, and running `Rscript run_all.R`.
+
+---
+
 ## Dataset
 
 The analysis uses the NYC Open Data Motor Vehicle Collisions - Crashes dataset.
@@ -50,6 +58,23 @@ The raw CSV is not included in this repository because it is a large public data
 
 ---
 
+## Research Questions
+
+| # | Question | Method |
+| -: | --- | --- |
+| 1 | Which boroughs have the highest crash counts? | Frequency table and borough bar chart |
+| 2 | Which boroughs have the highest injury-crash rates? | Grouped proportions and rate chart |
+| 3 | At what hours do crashes occur most often? | Hourly counts and line graph |
+| 4 | How do crashes differ by day of week and weekend status? | Day counts, weekday/weekend summaries, heatmap |
+| 5 | How has crash frequency changed over time? | Monthly time-series summaries |
+| 6 | What are the overall injury and fatal crash rates? | Severity counts, rates, confidence intervals |
+| 7 | Is injury outcome associated with borough? | Chi-square test and proportional chart |
+| 8 | Which contributing factors are most common and highest risk? | Factor counts, rates, chi-square test |
+| 9 | Which vehicle types are most common and highest risk? | Vehicle counts, rates, chi-square test |
+| 10 | Can injury outcome be predicted from crash descriptors? | Majority baseline and logistic regression |
+
+---
+
 ## Modeling Results
 
 The project uses logistic regression to predict whether a crash resulted in injury or fatality.
@@ -64,6 +89,10 @@ The logistic regression model improved overall accuracy and achieved an AUC of 0
 ---
 
 ## Visualizations
+
+### Injury-Crash Rate by Borough
+
+![Injury-Crash Rate by Borough](figures/figure2_injury_rate_by_borough.png)
 
 ### Crash Counts by Borough
 
@@ -153,7 +182,8 @@ nyc-motor-vehicle-crash-analysis/
 │   ├── q10_logistic_roc_curve_points.csv
 │   └── spatial_coordinate_coverage_summary.csv
 │
-└── reports/
+├── requirements.R
+└── run_all.R
 ```
 
 ---
@@ -170,23 +200,19 @@ nyc-motor-vehicle-crash-analysis/
 Motor_Vehicle_Collisions_-_Crashes_20260218.csv
 ```
 
-4. Run the original analysis script:
+4. Run the full reproducible workflow:
+
+```bash
+Rscript run_all.R
+```
+
+The full workflow installs required R packages if needed, runs the original analysis, then runs the upgraded model-evaluation and spatial-analysis scripts.
+
+Optional: run scripts individually:
 
 ```bash
 Rscript scripts/01_original_analysis.R
-```
-
-Note: the original analysis script was created during the class project and may prompt the user to select the raw CSV file. The upgraded scripts below use the generated project outputs and raw data path directly.
-
-5. Run the upgraded model evaluation script:
-
-```bash
 Rscript scripts/02_model_evaluation_upgrade.R
-```
-
-6. Run the spatial analysis script:
-
-```bash
 Rscript scripts/03_spatial_analysis_upgrade.R
 ```
 
